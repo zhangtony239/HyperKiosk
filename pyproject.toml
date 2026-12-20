@@ -1,0 +1,22 @@
+[project]
+name = "hyperkiosk"
+version = "0.1.0"
+description = "HyperOS true-fullscreen Magisk module & APK overlay toolkit"
+readme = "README.md"
+authors = [
+    { name = "zhangtony239", email = "zhangtony239@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "lxml>=6.2.1",
+    "rich>=15.0.0",
+    "typer>=0.29.5",
+]
+
+[project.scripts]
+hyperkiosk = "hyperkiosk.cli:app"
+hk = "hyperkiosk.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14.0"]
+build-backend = "uv_build"

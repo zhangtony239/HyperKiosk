@@ -1,0 +1,25 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local toolchain & artifacts
+tools/
+work/
+dist/
+samples/*.apk
+samples/*.apks
+samples/*.xapk
+
+# Signing keys
+*.jks
+*.keystore
+*.pk8
+*.pem
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,6 @@
+id=hyperkiosk
+name=HyperKiosk
+version=v0.3.0
+versionCode=5
+author=zhangtony239 x Gemini
+description=True fullscreen (kiosk-style) module for HyperOS. Disables navbar (gestural overlay + qemu.hw.mainkeys=1) and squashes status bar + display cutout inset via RRO overlay.

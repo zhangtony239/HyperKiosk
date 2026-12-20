@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    android:compileSdkVersion="36"
+    android:compileSdkVersionCodename="16"
+    package="com.hyperkiosk.overlay.statusbar"
+    platformBuildVersionCode="36"
+    platformBuildVersionName="16">
+    <overlay
+        android:isStatic="true"
+        android:priority="1001"
+        android:targetPackage="android"/>
+    <application
+        android:extractNativeLibs="false"
+        android:hasCode="false"
+        android:label="HyperKioskStatusBar"/>
+</manifest>
