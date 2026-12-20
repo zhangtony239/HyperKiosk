@@ -9,7 +9,7 @@
 > **实测彩蛋**：HyperOS 3 的**灵动岛是独立实现的**，压扁状态栏与清空挖孔 inset 后灵动岛功能不受影响。
 
 ### 安装步骤
-1. 在 KernelSU / KernelSU-Next / Magisk 中刷入打包好的 `HyperKiosk-v0.3.0.zip`（见 [dist](dist/) 或 Releases）。
+1. 从 [Releases](https://github.com/zhangtony239/HyperKiosk/releases/latest) 下载模块包，在 KernelSU / KernelSU-Next / Magisk 中安装。
 2. **重启设备**。
 3. 若此前装过其他改导航栏/状态栏高度的模块或手动改过 `qemu.hw.mainkeys`，建议先清理以免冲突。
 
@@ -53,7 +53,7 @@ HyperKiosk/
 ├── samples/                        # [gitignore] 从设备导出的原始 overlay.apk
 ├── work/                           # [gitignore] 反编译/构建中间产物与 apktool framework 缓存
 ├── tools/                          # [gitignore] 便携版 Java / apktool / uber-apk-signer
-└── dist/                           # [gitignore] 输出的刷机包 zip
+└── dist/                           # [gitignore] 输出的模块 zip 包
 ```
 
 ### 环境准备与常用命令

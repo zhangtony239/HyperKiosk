@@ -9,7 +9,7 @@ A **true-fullscreen (kiosk-style)** Magisk / KernelSU module for **HyperOS**: co
 > **Bonus Finding**: HyperOS 3's **Dynamic Island** is implemented independently, so collapsing the status bar and clearing the display cutout inset does not affect it.
 
 ### Installation
-1. Flash `HyperKiosk-v0.3.0.zip` (from [dist](dist/) or Releases) in KernelSU / KernelSU-Next / Magisk.
+1. Download the module zip from [Releases](https://github.com/zhangtony239/HyperKiosk/releases/latest) (e.g. `HyperKiosk-v0.3.0.zip`) and install it in KernelSU / KernelSU-Next / Magisk.
 2. **Reboot**.
 3. If you previously installed other navbar/status-bar mods or manually modified `qemu.hw.mainkeys`, clean them up first to avoid conflicts.
 
@@ -53,7 +53,7 @@ HyperKiosk/
 ├── samples/                        # [gitignored] Pulled stock overlay APKs
 ├── work/                           # [gitignored] Decoded/built artifacts & apktool framework cache
 ├── tools/                          # [gitignored] Portable Java / apktool / uber-apk-signer
-└── dist/                           # [gitignored] Output flashable zip packages
+└── dist/                           # [gitignored] Output module zip packages
 ```
 
 ### Setup & Common Commands
