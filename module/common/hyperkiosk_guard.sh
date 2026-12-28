@@ -5,6 +5,17 @@
 MODDIR=/data/adb/modules/hyperkiosk
 STATE_DIR=/data/adb/hyperkiosk
 ORIG_FILE="$STATE_DIR/orig_overlays.txt"
+QS_PID="$STATE_DIR/quick_settings.pid"
+
+stop_quick_settings() {
+    [ -f "$QS_PID" ] || return 0
+    pid=$(cat "$QS_PID" 2>/dev/null)
+    if [ -n "$pid" ]; then
+        pkill -P "$pid" >/dev/null 2>&1
+        kill "$pid" >/dev/null 2>&1
+    fi
+    rm -f "$QS_PID"
+}
 
 # Space-separated overlay packages managed by HyperKiosk.
 # (Add status bar overlay package(s) here if handled via `cmd overlay`.)
@@ -63,6 +74,7 @@ if [ "${HYPERKIOSK_NOWAIT:-0}" != "1" ]; then
 fi
 
 if [ ! -d "$MODDIR" ] || [ -f "$MODDIR/remove" ]; then
+    stop_quick_settings
     restore_original_state
     rm -rf "$STATE_DIR"
     rm -f "$0"
@@ -70,6 +82,7 @@ if [ ! -d "$MODDIR" ] || [ -f "$MODDIR/remove" ]; then
 fi
 
 if [ -f "$MODDIR/disable" ]; then
+    stop_quick_settings
     restore_original_state
     exit 0
 fi

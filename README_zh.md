@@ -10,8 +10,9 @@
 
 ### 安装步骤
 1. 从 [Releases](https://github.com/zhangtony239/HyperKiosk/releases/latest) 下载模块包，在 KernelSU / KernelSU-Next / Magisk 中安装。
-2. **重启设备**。
-3. 若此前装过其他改导航栏/状态栏高度的模块或手动改过 `qemu.hw.mainkeys`，建议先清理以免冲突。
+2. 安装过程中可按音量键选择是否加装 **「HyperOS设置快捷切换」**（**音量+** 加装，**音量-** 跳过）：启用后，按住电源键并双击音量下，若前台不是系统设置则进入系统设置，若已在系统设置则直接 `force-stop` 系统设置进程以返回上一个应用。
+3. **重启设备**。
+4. 若此前装过其他改导航栏/状态栏高度的模块或手动改过 `qemu.hw.mainkeys`，建议先清理以免冲突。
 
 ### 兼容性说明
 - 目前的 overlay 针对 `compileSdkVersion="36"`（Android 16）打包，覆盖密度限定符：`values`、`values-440dpi`、`values-xhdpi`、`values-xxhdpi`、`values-xxxhdpi`。
@@ -27,6 +28,7 @@
 | 状态栏高度归零 | 静态 RRO `com.hyperkiosk.overlay.statusbar`（`priority=1001`，`targetPackage=android`）覆盖 `status_bar_height_default/portrait/landscape` 为 `0.0px` | 静态挂载仅在模块启用时存在，禁用重启即失效 |
 | 挖孔 inset 归零 | 同一个 RRO 覆盖 `config_mainBuiltInDisplayCutout` 为空字符串（因为 Android 计算状态栏高度取 `max(status_bar_height, cutout.safeInsetTop)`） | 同上 |
 | 无 metamodule 挂载兼容 | `post-fs-data.sh` 复制 APK 到 `/dev/hyperkiosk_overlay`（`tmpfs`，标签 `u:object_r:system_file:s0`）再 `mount -t overlay` 叠挂到 `/product/overlay` | 仅模块启用时执行 `post-fs-data.sh` |
+| 设置快捷切换（可选） | 安装时通过音量键选择写入 `/data/adb/hyperkiosk/quick_settings_enabled`；开机由 `service.sh` 启动 `common/hyperkiosk_quick_settings.sh` 监听 `getevent -tl`，按住电源键并双击音量下时进入或 `am force-stop com.android.settings` | 模块禁用或卸载时自动停止守护进程并清理状态 |
 
 ### 目录结构
 
@@ -49,6 +51,7 @@ HyperKiosk/
 │   ├── action.sh
 │   ├── uninstall.sh
 │   ├── common/hyperkiosk_guard.sh
+│   ├── common/hyperkiosk_quick_settings.sh
 │   └── system/product/overlay/HyperKioskStatusBar.apk
 ├── samples/                        # [gitignore] 从设备导出的原始 overlay.apk
 ├── work/                           # [gitignore] 反编译/构建中间产物与 apktool framework 缓存

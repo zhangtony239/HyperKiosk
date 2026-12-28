@@ -9,9 +9,10 @@ A **true-fullscreen (kiosk-style)** Magisk / KernelSU module for **HyperOS**: co
 > **Bonus Finding**: HyperOS 3's **Dynamic Island** is implemented independently, so collapsing the status bar and clearing the display cutout inset does not affect it.
 
 ### Installation
-1. Download the module zip from [Releases](https://github.com/zhangtony239/HyperKiosk/releases/latest) (e.g. `HyperKiosk-v0.3.0.zip`) and install it in KernelSU / KernelSU-Next / Magisk.
-2. **Reboot**.
-3. If you previously installed other navbar/status-bar mods or manually modified `qemu.hw.mainkeys`, clean them up first to avoid conflicts.
+1. Download the module zip from [Releases](https://github.com/zhangtony239/HyperKiosk/releases/latest) (e.g. `HyperKiosk-v0.4.0.zip`) and install it in KernelSU / KernelSU-Next / Magisk.
+2. During installation, use the volume keys to choose whether to enable **HyperOS Settings Quick Switch** (**Vol+** to enable, **Vol-** to skip): when enabled, hold Power and double-click Volume Down to open System Settings if another app is in the foreground, or `am force-stop com.android.settings` to return to the previous app if Settings is in the foreground.
+3. **Reboot**.
+4. If you previously installed other navbar/status-bar mods or manually modified `qemu.hw.mainkeys`, clean them up first to avoid conflicts.
 
 ### Compatibility Notes
 - The bundled overlay targets `compileSdkVersion="36"` (Android 16) and covers density qualifiers: `values`, `values-440dpi`, `values-xhdpi`, `values-xxhdpi`, `values-xxxhdpi`.
@@ -27,6 +28,7 @@ A **true-fullscreen (kiosk-style)** Magisk / KernelSU module for **HyperOS**: co
 | Zero status bar height | Static RRO `com.hyperkiosk.overlay.statusbar` (`priority=1001`, `targetPackage=android`) overrides `status_bar_height_default/portrait/landscape` to `0.0px` | Static mount only exists while the module is enabled; disabling and rebooting restores default |
 | Zero cutout inset | Same RRO overrides `config_mainBuiltInDisplayCutout` to an empty string (Android computes `max(status_bar_height, cutout.safeInsetTop)`) | Same as above |
 | Mount without metamodule | `post-fs-data.sh` copies the APK to `/dev/hyperkiosk_overlay` (`tmpfs`, label `u:object_r:system_file:s0`) and stacks it onto `/product/overlay` via `mount -t overlay` | `post-fs-data.sh` only runs while the module is enabled |
+| Settings Quick Switch (optional) | Installer volume-key prompt saves choice to `/data/adb/hyperkiosk/quick_settings_enabled`; `service.sh` starts `common/hyperkiosk_quick_settings.sh` monitoring `getevent -tl` for Power hold + Volume Down double-click | Automatically stopped and cleaned up when disabled or uninstalled |
 
 ### Project Structure
 
@@ -49,6 +51,7 @@ HyperKiosk/
 │   ├── action.sh
 │   ├── uninstall.sh
 │   ├── common/hyperkiosk_guard.sh
+│   ├── common/hyperkiosk_quick_settings.sh
 │   └── system/product/overlay/HyperKioskStatusBar.apk
 ├── samples/                        # [gitignored] Pulled stock overlay APKs
 ├── work/                           # [gitignored] Decoded/built artifacts & apktool framework cache
