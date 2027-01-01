@@ -10,8 +10,9 @@
 
 ### 安装步骤
 1. 从 [Releases](https://github.com/zhangtony239/HyperKiosk/releases/latest) 下载模块包，在 KernelSU / KernelSU-Next / Magisk 中安装。
-2. **重启设备**。
-3. 若此前装过其他改导航栏/状态栏高度的模块或手动改过 `qemu.hw.mainkeys`，建议先清理以免冲突。
+2. 安装过程中按 **音量+** 注入可选的「屏蔽系统音量UI」覆盖层（`com.hyperkiosk.overlay.volumeui`），按 **音量-** 则不注入。
+3. **重启设备**。
+4. 若此前装过其他改导航栏/状态栏高度的模块或手动改过 `qemu.hw.mainkeys`，建议先清理以免冲突。
 
 ### 兼容性说明
 - 目前的 overlay 针对 `compileSdkVersion="36"`（Android 16）打包，覆盖密度限定符：`values`、`values-440dpi`、`values-xhdpi`、`values-xxhdpi`、`values-xxxhdpi`。
@@ -26,7 +27,8 @@
 | 导航栏切入 AOSP 失效模式 | `cmd overlay enable com.android.internal.systemui.navbar.gestural` | `/data/adb/service.d/hyperkiosk_guard.sh` 开机检测模块存在性与 `disable` 文件，自动记录/还原 |
 | 状态栏高度归零 | 静态 RRO `com.hyperkiosk.overlay.statusbar`（`priority=1001`，`targetPackage=android`）覆盖 `status_bar_height_default/portrait/landscape` 为 `0.0px` | 静态挂载仅在模块启用时存在，禁用重启即失效 |
 | 挖孔 inset 归零 | 同一个 RRO 覆盖 `config_mainBuiltInDisplayCutout` 为空字符串（因为 Android 计算状态栏高度取 `max(status_bar_height, cutout.safeInsetTop)`） | 同上 |
-| 无 metamodule 挂载兼容 | `post-fs-data.sh` 复制 APK 到 `/dev/hyperkiosk_overlay`（`tmpfs`，标签 `u:object_r:system_file:s0`）再 `mount -t overlay` 叠挂到 `/product/overlay` | 仅模块启用时执行 `post-fs-data.sh` |
+| 屏蔽系统音量UI（可选） | 静态 RRO `com.hyperkiosk.overlay.volumeui`（`priority=1001`，`targetPackage=com.android.systemui`）覆盖 `bool/enable_volume_ui` 为 `false`（保留音量调节、控制中心音量条与安全音量提示） | APK 存放在 `module/common/`，仅在安装时按 **音量+** 才复制到 overlay 目录；禁用重启即失效 |
+| 无 metamodule 挂载兼容 | `post-fs-data.sh` 复制模块下尚未出现在 `/product/overlay` 的 APK 到 `/dev/hyperkiosk_overlay`（`tmpfs`，标签 `u:object_r:system_file:s0`）再 `mount -t overlay` 叠挂到 `/product/overlay` | 仅模块启用时执行 `post-fs-data.sh` |
 
 ### 目录结构
 
@@ -39,7 +41,8 @@ HyperKiosk/
 │   ├── overlay_inspect.py          # 解析反编译后的 Manifest 与 res/values*/
 │   └── module_pack.py              # 打包 Magisk zip（强制 LF 换行 + Unix 权限位）
 ├── overlays/
-│   └── HyperKioskStatusBar/        # 状态栏 + 挖孔 RRO overlay 源码
+│   ├── HyperKioskStatusBar/        # 状态栏 + 挖孔 RRO overlay 源码
+│   └── HyperKioskVolumeUI/         # 可选屏蔽系统音量UI RRO overlay 源码
 ├── module/                         # Magisk / KernelSU 模块源码
 │   ├── module.prop
 │   ├── system.prop
@@ -48,7 +51,9 @@ HyperKiosk/
 │   ├── service.sh
 │   ├── action.sh
 │   ├── uninstall.sh
-│   ├── common/hyperkiosk_guard.sh
+│   ├── common/
+│   │   ├── hyperkiosk_guard.sh
+│   │   └── HyperKioskVolumeUI.apk
 │   └── system/product/overlay/HyperKioskStatusBar.apk
 ├── samples/                        # [gitignore] 从设备导出的原始 overlay.apk
 ├── work/                           # [gitignore] 反编译/构建中间产物与 apktool framework 缓存
@@ -81,6 +86,7 @@ uv run hk build-overlay overlays/HyperKioskStatusBar
 
 # 6. 复制签名后的 APK 到模块目录并打包（自动规范 LF 换行与脚本权限）
 Copy-Item -Force work\built\signed\HyperKioskStatusBar-aligned-debugSigned.apk module\system\product\overlay\HyperKioskStatusBar.apk
+Copy-Item -Force work\built\signed\HyperKioskVolumeUI-aligned-debugSigned.apk module\common\HyperKioskVolumeUI.apk
 uv run hk pack-module
 ```
 
@@ -88,11 +94,13 @@ uv run hk pack-module
 
 ```sh
 # 确认 overlay 是否挂载与 SELinux 标签
-ls -lZ /product/overlay/HyperKioskStatusBar.apk
+ls -lZ /product/overlay/HyperKioskStatusBar.apk /product/overlay/HyperKioskVolumeUI.apk
 
 # 查看 overlay 状态与优先级
 cmd overlay dump com.hyperkiosk.overlay.statusbar
 cmd overlay lookup --verbose android android:dimen/status_bar_height_portrait
+cmd overlay dump com.hyperkiosk.overlay.volumeui
+cmd overlay lookup --verbose com.android.systemui com.android.systemui:bool/enable_volume_ui
 
 # 查看当前导航栏属性与 overlay 列表
 getprop qemu.hw.mainkeys

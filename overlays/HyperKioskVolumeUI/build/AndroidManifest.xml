@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="36" android:compileSdkVersionCodename="16" android:versionCode="1" android:versionName="1.0" package="com.hyperkiosk.overlay.volumeui" platformBuildVersionCode="36" platformBuildVersionName="16">
+    <uses-sdk android:minSdkVersion="36" android:targetSdkVersion="36"/>
+    <overlay android:isStatic="true" android:priority="1001" android:targetPackage="com.android.systemui"/>
+    <application android:extractNativeLibs="false" android:hasCode="false" android:label="HyperKioskVolumeUI"/>
+</manifest>
